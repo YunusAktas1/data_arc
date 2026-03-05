@@ -1,0 +1,17 @@
+{
+  "name": "@data-architect/diagram-engine",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Core diagram engine — state, history, persistence, selection, viewport, document model",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test src/**/*.test.js"
+  },
+  "dependencies": {
+    "@data-architect/shared": "*"
+  }
+}

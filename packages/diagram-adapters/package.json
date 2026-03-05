@@ -1,0 +1,19 @@
+{
+  "name": "@data-architect/diagram-adapters",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Diagram type registry, AI adapters, validators, and JSON schemas for 26 module types",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./schemas": "./src/schemas/index.js",
+    "./validators": "./src/validators.js"
+  },
+  "scripts": {
+    "test": "node --test src/**/*.test.js"
+  },
+  "dependencies": {
+    "@data-architect/shared": "*"
+  }
+}

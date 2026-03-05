@@ -1,0 +1,16 @@
+{
+  "name": "@data-architect/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared utilities, constants, and type definitions",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./utils": "./src/utils.js",
+    "./constants": "./src/constants.js"
+  },
+  "scripts": {
+    "test": "node --test src/**/*.test.js"
+  }
+}
