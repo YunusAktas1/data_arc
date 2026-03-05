@@ -95,6 +95,135 @@ function buildModuleAIPrompt(mode, userPrompt, currentState = {}) {
     ].join('\n');
   }
 
+  if (mode === 'dfd') {
+    return [
+      'Return valid JSON only.',
+      'Build a DFD with process, store, and entity nodes.',
+      'Include edges with source, target, label (data flow name), and type (association).',
+      'Every flow must have a descriptive label.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'bpmn') {
+    return [
+      'Return valid JSON only.',
+      'Build BPMN 2.0 model with event, activity, gateway nodes.',
+      'Include edges with source, target, label, type (sequence/message/association).',
+      'Ensure at least one start event and one end event.',
+      base
+    ].join('\n');
+  }
+
+  if (mode.startsWith('uml-') || mode === 'uml') {
+    const umlEdgeHint = {
+      'uml-class': 'edge type: association/inheritance/composition.',
+      'uml-usecase': 'edge type: association/include/extend.',
+      'uml-activity': 'edge type: control-flow.',
+      'uml-sequence': 'edge type: sync/async/reply/create/self. Include sequenceOrder.',
+      'uml-state': 'edge type: transition. Include guard labels where applicable.',
+    }[mode] || 'edge type: association.';
+    return [
+      'Return valid JSON only.',
+      `Build a ${mode} diagram with appropriate node types.`,
+      `Include edges with source, target, label, type. ${umlEdgeHint}`,
+      base
+    ].join('\n');
+  }
+
+  if (mode.startsWith('c4-')) {
+    return [
+      'Return valid JSON only.',
+      `Build a C4 ${mode.replace('c4-', '')} level diagram.`,
+      'Include edges with source, target, label, type (relation/dependency).',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'cloud-topology' || mode === 'microservice') {
+    return [
+      'Return valid JSON only.',
+      `Build a ${mode} architecture diagram.`,
+      'Include edges with source, target, label, type (sync/async/data-flow/network-flow/dependency).',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'customer-journey') {
+    return [
+      'Return valid JSON only.',
+      'Build a customer journey map with persona, stage, touchpoint, pain, opportunity nodes.',
+      'Include edges linking persona->stages->touchpoints and stages->pain/opportunity.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'service-blueprint') {
+    return [
+      'Return valid JSON only.',
+      'Build a service blueprint with customer-action, frontstage, backstage, support nodes.',
+      'Include edges showing interactions between layers.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'vsm') {
+    return [
+      'Return valid JSON only.',
+      'Build a value stream map with step and queue nodes.',
+      'Include cycle time (CT) and lead time (LT) in node details.',
+      'Include edges connecting steps in order.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'sipoc') {
+    return [
+      'Return valid JSON only.',
+      'Build a SIPOC model with supplier, input, process, output, customer nodes.',
+      'Include edges connecting S->I->P->O->C in order.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'roadmap' || mode === 'gantt' || mode === 'pert-cpm') {
+    return [
+      'Return valid JSON only.',
+      `Build a ${mode} model with appropriate node types.`,
+      'Include edges with source, target, label, type (dependency/association).',
+      mode === 'gantt' ? 'Include startDate, endDate, duration fields on nodes.' : '',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'story-map') {
+    return [
+      'Return valid JSON only.',
+      'Build a user story map with backbone, epic, story, release nodes.',
+      'Include edges linking backbone->epic->story hierarchy.',
+      'Include slice field (MVP/R1/R2) on story nodes.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'impact-map') {
+    return [
+      'Return valid JSON only.',
+      'Build an impact map with goal, actor, impact, deliverable nodes.',
+      'Include edges: goal->actor, actor->impact, impact->deliverable.',
+      base
+    ].join('\n');
+  }
+
+  if (mode === 'wbs') {
+    return [
+      'Return valid JSON only.',
+      'Build a WBS with deliverable, work-package, task nodes.',
+      'Include edges showing parent->child hierarchy.',
+      base
+    ].join('\n');
+  }
+
   return safePrompt;
 }
 

@@ -1,4 +1,4 @@
-﻿import {
+import {
   DIAGRAM_DEFS,
   MODULE_ORDER,
   getDiagramDef,
@@ -342,17 +342,6 @@ function getModeDefaultNodeType() {
         return `uml-node impact-node impact-${type}`;
       }
 
-      if (store.current === 'roadmap') {
-        const nodes = selectors.nodes();
-        if (!nodes.some((n) => n.type === 'objective')) issues.push('Roadmap en az bir objective icermeli.');
-        if (!nodes.some((n) => n.type === 'milestone')) issues.push('Roadmap en az bir milestone icermeli.');
-      }
-
-      if (store.current === 'story-map') {
-        const nodes = selectors.nodes();
-        if (!nodes.some((n) => n.type === 'backbone')) issues.push('Story Map en az bir backbone adimi icermeli.');
-        if (!nodes.some((n) => n.type === 'story')) issues.push('Story Map en az bir user story icermeli.');
-      }
       if (store.current === 'wbs') {
         const type = String(node?.type || 'task').toLowerCase();
         return `uml-node wbs-node wbs-${type}`;
@@ -895,6 +884,122 @@ function getModeDefaultNodeType() {
           { id: Utils.id('node'), name: 'Managed DB', type: 'infrastructure', x: 860, y: 180, details: '', rows: [] }
         ],
         edges: [{ id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'relation', label: 'hosts' }, { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 2, type: 'dependency', label: 'connects' }]
+      }),
+      'uml-class': () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'OrderService', type: 'class', x: 120, y: 140, details: '+ createOrder()\n+ cancelOrder()\n- validateCart()', rows: [] },
+          { id: Utils.id('node'), name: 'PaymentGateway', type: 'interface', x: 480, y: 140, details: '+ authorize(amount)\n+ capture(txnId)\n+ refund(txnId)', rows: [] },
+          { id: Utils.id('node'), name: 'Order', type: 'class', x: 120, y: 360, details: '- orderId: string\n- items: Item[]\n- total: decimal\n+ getTotal(): decimal', rows: [] },
+          { id: Utils.id('node'), name: 'PaymentResult', type: 'class', x: 480, y: 360, details: '- success: boolean\n- transactionId: string\n- errorMessage: string', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'association', label: 'uses' },
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 2, type: 'composition', label: 'creates' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 3, type: 'association', label: 'returns' }
+        ]
+      }),
+      'customer-journey': () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'Yeni Musteri', type: 'persona', x: 100, y: 80, details: 'Hedef kitle segmenti', rows: [] },
+          { id: Utils.id('node'), name: 'Kesfet', type: 'stage', x: 100, y: 230, details: 'Reklam / arama motoru', rows: [] },
+          { id: Utils.id('node'), name: 'Degerlendirme', type: 'stage', x: 380, y: 230, details: 'Fiyat karsilastirma', rows: [] },
+          { id: Utils.id('node'), name: 'Satin Alma', type: 'stage', x: 660, y: 230, details: 'Checkout sureci', rows: [] },
+          { id: Utils.id('node'), name: 'Destek', type: 'stage', x: 940, y: 230, details: 'Satis sonrasi destek', rows: [] },
+          { id: Utils.id('node'), name: 'Web Sitesi', type: 'touchpoint', x: 100, y: 400, details: 'Ana etkilesim kanali', rows: [] },
+          { id: Utils.id('node'), name: 'Uzun bekleme suresi', type: 'pain', x: 660, y: 400, details: 'Checkout 3+ adim', rows: [] },
+          { id: Utils.id('node'), name: 'Tek tikla odeme', type: 'opportunity', x: 940, y: 400, details: 'Conversion artisi', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 2, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 3, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 3, targetIndex: 4, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 5, type: 'association', label: 'kanal' },
+          { id: Utils.id('edge'), sourceIndex: 3, targetIndex: 6, type: 'association', label: 'sorun' },
+          { id: Utils.id('edge'), sourceIndex: 4, targetIndex: 7, type: 'association', label: 'firsat' }
+        ]
+      }),
+      'service-blueprint': () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'Urun Sec', type: 'customer-action', x: 120, y: 100, details: 'Musteri web sitesinde urun secer', rows: [] },
+          { id: Utils.id('node'), name: 'Odeme Yap', type: 'customer-action', x: 440, y: 100, details: 'Kredi karti ile odeme', rows: [] },
+          { id: Utils.id('node'), name: 'Sepet Gorunumu', type: 'frontstage', x: 120, y: 260, details: 'Sepet sayfasi UI', rows: [] },
+          { id: Utils.id('node'), name: 'Odeme Formu', type: 'frontstage', x: 440, y: 260, details: 'PCI uyumlu form', rows: [] },
+          { id: Utils.id('node'), name: 'Stok Kontrol', type: 'backstage', x: 120, y: 420, details: 'Envanter servisi', rows: [] },
+          { id: Utils.id('node'), name: 'Odeme Isleme', type: 'backstage', x: 440, y: 420, details: 'Payment gateway entegrasyonu', rows: [] },
+          { id: Utils.id('node'), name: 'ERP Sistemi', type: 'support', x: 280, y: 560, details: 'Siparis ve stok yonetimi', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 2, type: 'association', label: 'goeruer' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 3, type: 'association', label: 'kullanir' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 4, type: 'association', label: 'tetikler' },
+          { id: Utils.id('edge'), sourceIndex: 3, targetIndex: 5, type: 'association', label: 'baslatir' },
+          { id: Utils.id('edge'), sourceIndex: 4, targetIndex: 6, type: 'association', label: 'sorgular' },
+          { id: Utils.id('edge'), sourceIndex: 5, targetIndex: 6, type: 'association', label: 'gunceller' }
+        ]
+      }),
+      vsm: () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'Siparis Alma', type: 'step', x: 100, y: 160, details: 'CT: 5 dk / LT: 30 dk', rows: [] },
+          { id: Utils.id('node'), name: 'Stok Kontrol', type: 'step', x: 380, y: 160, details: 'CT: 2 dk / LT: 60 dk', rows: [] },
+          { id: Utils.id('node'), name: 'Paketleme', type: 'step', x: 660, y: 160, details: 'CT: 10 dk / LT: 15 dk', rows: [] },
+          { id: Utils.id('node'), name: 'Kargo', type: 'step', x: 940, y: 160, details: 'CT: 3 dk / LT: 1440 dk', rows: [] },
+          { id: Utils.id('node'), name: 'Bekleme Kuyrugu', type: 'queue', x: 240, y: 340, details: '25 dk bekleme', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 2, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 3, type: 'association', label: '' },
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 4, type: 'association', label: 'kuyruk' }
+        ]
+      }),
+      sipoc: () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'Tedarikci A', type: 'supplier', x: 100, y: 160, details: 'Hammadde tedarikci', rows: [] },
+          { id: Utils.id('node'), name: 'Hammadde', type: 'input', x: 340, y: 160, details: 'Uretim girdisi', rows: [] },
+          { id: Utils.id('node'), name: 'Uretim Sureci', type: 'process', x: 580, y: 160, details: 'Ana donusum', rows: [] },
+          { id: Utils.id('node'), name: 'Bitmiş Urun', type: 'output', x: 820, y: 160, details: 'Nihai cikti', rows: [] },
+          { id: Utils.id('node'), name: 'Son Kullanici', type: 'customer', x: 1060, y: 160, details: 'Hedef musteri', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'association', label: 'saglar' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 2, type: 'association', label: 'beslenir' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 3, type: 'association', label: 'uretir' },
+          { id: Utils.id('edge'), sourceIndex: 3, targetIndex: 4, type: 'association', label: 'teslim' }
+        ]
+      }),
+      'cloud-topology': () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'VPC', type: 'network', x: 100, y: 100, details: '10.0.0.0/16', rows: [] },
+          { id: Utils.id('node'), name: 'ALB', type: 'gateway', x: 100, y: 280, details: 'Application Load Balancer', rows: [] },
+          { id: Utils.id('node'), name: 'App Server', type: 'service', x: 400, y: 280, details: 'ECS / K8s pod', rows: [] },
+          { id: Utils.id('node'), name: 'PostgreSQL', type: 'database', x: 700, y: 280, details: 'RDS primary', rows: [] },
+          { id: Utils.id('node'), name: 'Redis', type: 'queue', x: 700, y: 440, details: 'Cache / session store', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'network-flow', label: 'ingress' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 2, type: 'network-flow', label: 'route' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 3, type: 'dependency', label: 'reads/writes' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 4, type: 'dependency', label: 'cache' }
+        ]
+      }),
+      microservice: () => ({
+        nodes: [
+          { id: Utils.id('node'), name: 'API Gateway', type: 'gateway', x: 100, y: 220, details: 'Rate limiting, auth', rows: [] },
+          { id: Utils.id('node'), name: 'Order Service', type: 'service', x: 400, y: 120, details: 'Siparis yonetimi', rows: [] },
+          { id: Utils.id('node'), name: 'Payment Service', type: 'service', x: 400, y: 340, details: 'Odeme isleme', rows: [] },
+          { id: Utils.id('node'), name: 'Order DB', type: 'database', x: 700, y: 120, details: 'PostgreSQL', rows: [] },
+          { id: Utils.id('node'), name: 'Payment DB', type: 'database', x: 700, y: 340, details: 'PostgreSQL', rows: [] },
+          { id: Utils.id('node'), name: 'Event Bus', type: 'event-bus', x: 400, y: 500, details: 'Kafka / RabbitMQ', rows: [] }
+        ],
+        edges: [
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 1, type: 'sync', label: 'REST' },
+          { id: Utils.id('edge'), sourceIndex: 0, targetIndex: 2, type: 'sync', label: 'REST' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 3, type: 'data-flow', label: 'CRUD' },
+          { id: Utils.id('edge'), sourceIndex: 2, targetIndex: 4, type: 'data-flow', label: 'CRUD' },
+          { id: Utils.id('edge'), sourceIndex: 1, targetIndex: 5, type: 'async', label: 'OrderCreated' },
+          { id: Utils.id('edge'), sourceIndex: 5, targetIndex: 2, type: 'async', label: 'ProcessPayment' }
+        ]
       })
     };
 
@@ -2303,6 +2408,18 @@ const historyStore = {
         if (analysis.hasCycle) issues.push('PERT/CPM graph cycle iceriyor.');
         if (!selectors.edges().length) issues.push('PERT/CPM en az bir dependency icermeli.');
         if (!analysis.hasCycle && !analysis.criticalNodes.size) issues.push('Critical path hesaplanamadi.');
+      }
+
+      if (store.current === 'roadmap') {
+        const nodes = selectors.nodes();
+        if (!nodes.some((n) => n.type === 'objective')) issues.push('Roadmap en az bir objective icermeli.');
+        if (!nodes.some((n) => n.type === 'milestone')) issues.push('Roadmap en az bir milestone icermeli.');
+      }
+
+      if (store.current === 'story-map') {
+        const nodes = selectors.nodes();
+        if (!nodes.some((n) => n.type === 'backbone')) issues.push('Story Map en az bir backbone adimi icermeli.');
+        if (!nodes.some((n) => n.type === 'story')) issues.push('Story Map en az bir user story icermeli.');
       }
 
       return [...new Set(issues)];
@@ -4689,7 +4806,30 @@ const historyStore = {
       const moduleContractMap = {
         erd: 'JSON schema: {nodes:[{name,schema,rows:[{name,type,isPk,isFk,isNn,isUq,isIdx,defaultVal}]}],edges:[{source,target,sourceCol,targetCol,startCard,endCard,label,type}],operations,metadata}.',
         'data-dictionary': 'JSON schema: {metadata:{dictionary:{columns:[...],rows:[...] }},nodes,edges,operations}.',
-        'data-lineage': 'JSON schema: {nodes:[{name,type,details}],edges:[{source,target,type,label}],operations,metadata}.'
+        'data-lineage': 'JSON schema: {nodes:[{name,type,details}],edges:[{source,target,type,label}],operations,metadata}.',
+        dfd: 'JSON schema: {nodes:[{name,type(process|store|entity),details}],edges:[{source,target,label,type}],operations}.',
+        bpmn: 'JSON schema: {nodes:[{name,type(event|activity|gateway|pool|lane),details}],edges:[{source,target,label,type(sequence|message|association)}],operations}.',
+        'uml-class': 'JSON schema: {nodes:[{name,type(class|interface),details}],edges:[{source,target,label,type(association|inheritance|composition)}],operations}.',
+        'uml-usecase': 'JSON schema: {nodes:[{name,type(actor|usecase|boundary),details}],edges:[{source,target,label,type(association|include|extend)}],operations}.',
+        'uml-activity': 'JSON schema: {nodes:[{name,type(start|activity|decision|merge|fork|end),details}],edges:[{source,target,label,type(control-flow)}],operations}.',
+        'uml-sequence': 'JSON schema: {nodes:[{name,type(lifeline|activation),details}],edges:[{source,target,label,type(sync|async|reply|self),sequenceOrder}],operations}.',
+        'uml-state': 'JSON schema: {nodes:[{name,type(initial|state|composite|final),details}],edges:[{source,target,label,type(transition),guard}],operations}.',
+        roadmap: 'JSON schema: {nodes:[{name,type(objective|theme|initiative|milestone|release),details,timebox,release}],edges:[{source,target,label,type}],operations}.',
+        'story-map': 'JSON schema: {nodes:[{name,type(backbone|epic|story|release),details,slice}],edges:[{source,target,label,type}],operations}.',
+        'impact-map': 'JSON schema: {nodes:[{name,type(goal|actor|impact|deliverable),details}],edges:[{source,target,label,type}],operations}.',
+        wbs: 'JSON schema: {nodes:[{name,type(deliverable|work-package|task),details}],edges:[{source,target,label,type}],operations}.',
+        gantt: 'JSON schema: {nodes:[{name,type(task|milestone|phase),details,startDate,endDate,duration}],edges:[{source,target,label,type(dependency)}],operations}.',
+        'pert-cpm': 'JSON schema: {nodes:[{name,type(activity|milestone),details}],edges:[{source,target,label,type(dependency|critical)}],operations}.',
+        'c4-context': 'JSON schema: {nodes:[{name,type(person|system|external-system),details}],edges:[{source,target,label,type(relation)}],operations}.',
+        'c4-container': 'JSON schema: {nodes:[{name,type(person|system|container|database),details}],edges:[{source,target,label,type(relation|dependency)}],operations}.',
+        'c4-component': 'JSON schema: {nodes:[{name,type(container|component|interface),details}],edges:[{source,target,label,type(relation|dependency)}],operations}.',
+        'c4-deployment': 'JSON schema: {nodes:[{name,type(deployment-node|container-instance|infrastructure),details}],edges:[{source,target,label,type(relation|dependency)}],operations}.',
+        'cloud-topology': 'JSON schema: {nodes:[{name,type(network|gateway|service|database|queue),details}],edges:[{source,target,label,type(network-flow|dependency)}],operations}.',
+        microservice: 'JSON schema: {nodes:[{name,type(gateway|service|database|event-bus|queue),details}],edges:[{source,target,label,type(sync|async|data-flow)}],operations}.',
+        'customer-journey': 'JSON schema: {nodes:[{name,type(persona|stage|touchpoint|pain|opportunity),details}],edges:[{source,target,label,type}],operations}.',
+        'service-blueprint': 'JSON schema: {nodes:[{name,type(customer-action|frontstage|backstage|support),details}],edges:[{source,target,label,type}],operations}.',
+        vsm: 'JSON schema: {nodes:[{name,type(step|queue|inventory),details}],edges:[{source,target,label,type}],operations}.',
+        sipoc: 'JSON schema: {nodes:[{name,type(supplier|input|process|output|customer),details}],edges:[{source,target,label,type}],operations}.'
       };
       const jsonContract = [
         'json output zorunlu.',

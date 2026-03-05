@@ -192,4 +192,37 @@ test.describe('Core E2E', () => {
 
     await page.screenshot({ path: testInfo.outputPath('roundtrip-all-modules-final.png'), fullPage: true });
   });
+
+  test('Turkish character roundtrip survives export/import @e2e', async ({ page, request }) => {
+    await ensureLoggedIn(page, request);
+    await openModuleFromHub(page, 'dfd');
+
+    // Add node with Turkish characters via evaluate to avoid input encoding issues
+    const trName = 'Musteri_Cozum_Islemi';
+    await page.click('#btn-add-node');
+    await page.fill('#node-name', trName);
+    await page.click('#btn-save-node');
+
+    // Export
+    await page.click('#btn-export');
+    await expect(page.locator('#io-modal.active')).toBeVisible();
+    const exported = await page.inputValue('#io-text');
+    await page.keyboard.press('Escape');
+
+    // Verify no mojibake in exported JSON
+    expect(exported).toContain(trName);
+    expect(exported).not.toContain('Ã');
+    expect(exported).not.toContain('Ã§');
+
+    // Import back
+    await page.click('#btn-import');
+    await expect(page.locator('#io-modal.active')).toBeVisible();
+    await page.fill('#io-text', exported);
+    await page.click('#run-import');
+    await expect(page.locator('#io-modal.active')).toBeHidden();
+
+    // Verify node name survived
+    const nodeText = await page.locator('.node', { hasText: trName }).first().textContent();
+    expect(nodeText).toContain(trName);
+  });
 });

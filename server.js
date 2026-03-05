@@ -293,6 +293,169 @@ function makeMockResponse(diagramType, prompt) {
     };
   }
 
+  if (kind === 'customer-journey' || kind === 'service-blueprint') {
+    return {
+      nodes: [
+        { name: 'Musteri Segmenti', type: kind === 'customer-journey' ? 'persona' : 'customer-action', details: `Istek: ${prompt}` },
+        { name: 'Ana Etkilesim', type: kind === 'customer-journey' ? 'stage' : 'frontstage', details: 'Birincil temas noktasi' },
+        { name: 'Destek Sureci', type: kind === 'customer-journey' ? 'touchpoint' : 'backstage', details: 'Arka plan islemi' }
+      ],
+      edges: [
+        { source: 'Musteri Segmenti', target: 'Ana Etkilesim', label: 'baslatir', type: 'association' },
+        { source: 'Ana Etkilesim', target: 'Destek Sureci', label: 'tetikler', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'vsm') {
+    return {
+      nodes: [
+        { name: 'Siparis Alma', type: 'step', details: 'CT: 5dk / LT: 30dk' },
+        { name: 'Isleme', type: 'step', details: 'CT: 15dk / LT: 60dk' },
+        { name: 'Sevkiyat', type: 'step', details: 'CT: 10dk / LT: 1440dk' }
+      ],
+      edges: [
+        { source: 'Siparis Alma', target: 'Isleme', label: 'akis', type: 'association' },
+        { source: 'Isleme', target: 'Sevkiyat', label: 'akis', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'sipoc') {
+    return {
+      nodes: [
+        { name: 'Tedarikci', type: 'supplier', details: 'Hammadde saglayici' },
+        { name: 'Girdi', type: 'input', details: 'Uretim girdisi' },
+        { name: 'Surec', type: 'process', details: `Istek: ${prompt}` },
+        { name: 'Cikti', type: 'output', details: 'Nihai urun' },
+        { name: 'Musteri', type: 'customer', details: 'Son kullanici' }
+      ],
+      edges: [
+        { source: 'Tedarikci', target: 'Girdi', label: 'saglar', type: 'association' },
+        { source: 'Girdi', target: 'Surec', label: 'beslenir', type: 'association' },
+        { source: 'Surec', target: 'Cikti', label: 'uretir', type: 'association' },
+        { source: 'Cikti', target: 'Musteri', label: 'teslim', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'cloud-topology' || kind === 'microservice') {
+    return {
+      nodes: [
+        { name: 'API Gateway', type: 'gateway', details: 'Giris noktasi' },
+        { name: 'App Service', type: 'service', details: `Istek: ${prompt}` },
+        { name: 'Database', type: 'database', details: 'Ana veri deposu' }
+      ],
+      edges: [
+        { source: 'API Gateway', target: 'App Service', label: kind === 'microservice' ? 'REST' : 'route', type: kind === 'microservice' ? 'sync' : 'network-flow' },
+        { source: 'App Service', target: 'Database', label: 'CRUD', type: kind === 'microservice' ? 'data-flow' : 'dependency' }
+      ]
+    };
+  }
+
+  if (kind === 'roadmap') {
+    return {
+      nodes: [
+        { name: 'Q2 Hedef', type: 'objective', details: 'Ana hedef', timebox: 'Q2 2026', release: 'R1' },
+        { name: 'MVP Tema', type: 'theme', details: 'Temel ozellikler', timebox: 'Q2 2026', release: 'R1' },
+        { name: 'Beta Release', type: 'milestone', details: 'Beta cikmasi', timebox: 'Q3 2026', release: 'R2' }
+      ],
+      edges: [
+        { source: 'Q2 Hedef', target: 'MVP Tema', label: 'drives', type: 'association' },
+        { source: 'MVP Tema', target: 'Beta Release', label: 'targets', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'story-map') {
+    return {
+      nodes: [
+        { name: 'Search', type: 'backbone', details: '', slice: 'MVP' },
+        { name: 'Catalog Epic', type: 'epic', details: '', slice: 'MVP' },
+        { name: 'Filter Story', type: 'story', details: '', slice: 'MVP' }
+      ],
+      edges: [
+        { source: 'Search', target: 'Catalog Epic', label: '', type: 'association' },
+        { source: 'Catalog Epic', target: 'Filter Story', label: '', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'impact-map') {
+    return {
+      nodes: [
+        { name: 'Increase Revenue', type: 'goal', details: '' },
+        { name: 'End User', type: 'actor', details: '' },
+        { name: 'Faster Checkout', type: 'impact', details: '' },
+        { name: 'One-click Pay', type: 'deliverable', details: '' }
+      ],
+      edges: [
+        { source: 'Increase Revenue', target: 'End User', label: '', type: 'association' },
+        { source: 'End User', target: 'Faster Checkout', label: '', type: 'association' },
+        { source: 'Faster Checkout', target: 'One-click Pay', label: '', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'wbs') {
+    return {
+      nodes: [
+        { name: '1 Project', type: 'deliverable', details: '' },
+        { name: '1.1 Setup', type: 'work-package', details: '' },
+        { name: '1.1.1 Infra', type: 'task', details: '' }
+      ],
+      edges: [
+        { source: '1 Project', target: '1.1 Setup', label: '', type: 'association' },
+        { source: '1.1 Setup', target: '1.1.1 Infra', label: '', type: 'association' }
+      ]
+    };
+  }
+
+  if (kind === 'gantt') {
+    return {
+      nodes: [
+        { name: 'Planning', type: 'phase', details: '', startDate: '2026-03-01', endDate: '2026-03-15', duration: 15, milestone: false },
+        { name: 'Development', type: 'task', details: `Istek: ${prompt}`, startDate: '2026-03-16', endDate: '2026-04-15', duration: 31, milestone: false },
+        { name: 'Launch', type: 'milestone', details: '', startDate: '2026-04-16', endDate: '2026-04-16', duration: 1, milestone: true }
+      ],
+      edges: [
+        { source: 'Planning', target: 'Development', label: 'FS', type: 'dependency' },
+        { source: 'Development', target: 'Launch', label: 'FS', type: 'dependency' }
+      ]
+    };
+  }
+
+  if (kind === 'pert-cpm') {
+    return {
+      nodes: [
+        { name: 'Requirements', type: 'activity', details: 'Duration: 5d' },
+        { name: 'Design', type: 'activity', details: 'Duration: 8d' },
+        { name: 'Implementation', type: 'activity', details: 'Duration: 15d' },
+        { name: 'Go Live', type: 'milestone', details: '' }
+      ],
+      edges: [
+        { source: 'Requirements', target: 'Design', label: '', type: 'dependency' },
+        { source: 'Design', target: 'Implementation', label: '', type: 'critical' },
+        { source: 'Implementation', target: 'Go Live', label: '', type: 'critical' }
+      ]
+    };
+  }
+
+  if (kind.startsWith('c4-')) {
+    const nodeType = { 'c4-context': 'system', 'c4-container': 'container', 'c4-component': 'component', 'c4-deployment': 'deployment-node' }[kind] || 'system';
+    return {
+      nodes: [
+        { name: 'User', type: kind === 'c4-context' ? 'person' : nodeType, details: 'Dis kullanici' },
+        { name: 'Core System', type: nodeType, details: `Istek: ${prompt}` },
+        { name: 'Data Store', type: kind === 'c4-container' ? 'database' : nodeType, details: 'Veri katmani' }
+      ],
+      edges: [
+        { source: 'User', target: 'Core System', label: 'kullanir', type: 'relation' },
+        { source: 'Core System', target: 'Data Store', label: 'okur/yazar', type: 'dependency' }
+      ]
+    };
+  }
+
   return {
     nodes: [
       {
@@ -384,8 +547,8 @@ function normalizeAIResult(result, { family, defaultNodeType }) {
       target: String(e.target),
       sourceCol: e.sourceCol ? String(e.sourceCol) : '',
       targetCol: e.targetCol ? String(e.targetCol) : '',
-      startCard: String(e.startCard || '1-req'),
-      endCard: String(e.endCard || 'N-opt'),
+      startCard: family === 'erd' ? String(e.startCard || '1-req') : String(e.startCard || ''),
+      endCard: family === 'erd' ? String(e.endCard || 'N-opt') : String(e.endCard || ''),
       label: e.label ? String(e.label) : '',
       type: e.type ? String(e.type) : 'association'
     }));
