@@ -1,0 +1,449 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Architect Studio Pro</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --line: #94a3b8;
+      --line-style: none;
+      --line-radius: 12;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    .view { display: none; width: 100%; height: 100%; }
+    .view.active { display: flex; }
+    .btn { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 12px; cursor: pointer; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .form-control, .form-textarea, select, input, textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 12px; }
+    .form-textarea { min-height: 120px; }
+    .stack { display: grid; gap: 8px; }
+    .stack.tight { gap: 6px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .side-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .side-help { margin: 0; font-size: 12px; color: var(--muted); }
+
+    #auth { align-items: center; justify-content: center; padding: 24px; }
+    .auth-card { width: min(420px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+
+    #hub { padding: 16px; overflow: auto; }
+    .hub-wrap { width: min(1120px, 100%); margin: 0 auto; }
+    .hub-hero { margin-bottom: 10px; }
+    .hub-hero h1 { margin: 0 0 4px; font-size: 22px; }
+    .hub-hero p { margin: 0; color: var(--muted); font-size: 13px; }
+    .hub-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .hub-section { border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 10px; }
+    .hub-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .hub-section-head h2 { margin: 0; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: #334155; }
+    .hub-section-count { border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 11px; color: var(--muted); }
+    .hub-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .hub-card { border: 1px solid var(--border); background: var(--panel); border-radius: 10px; padding: 10px; display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; }
+    .hub-card:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .hub-card .icon { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
+    .hub-meta h3 { margin: 0; font-size: 14px; }
+    .hub-meta p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    #editor { flex-direction: column; }
+    .topbar { height: 58px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; justify-content: space-between; padding: 8px; gap: 8px; }
+    .topbar-left, .topbar-right, .toolbar { display: flex; align-items: center; gap: 6px; }
+    .title { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr 300px; }
+    .sidebar { border-right: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+    .sidebar.right { border-right: 0; border-left: 1px solid var(--border); }
+    .sidebar-head { height: 44px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .sidebar-body { overflow: auto; padding: 8px; }
+    .side-section { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .side-section h4 { margin: 0 0 8px; font-size: 12px; color: #334155; }
+    .inline-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #334155; }
+    .selected-node { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4), var(--shadow); }
+    .selected-edge { stroke-width: 2.8 !important; }
+    .selected-edge-label { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+
+    .center { position: relative; min-width: 0; background: var(--bg); }
+    .viewport { position: absolute; inset: 0; overflow: hidden; }
+    .center-grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(148,163,184,.5) 1px, transparent 1px); background-size: 24px 24px; pointer-events: none; }
+    .canvas { position: absolute; left: 0; top: 0; width: 6000px; height: 6000px; transform-origin: 0 0; }
+    .svg-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .node { position: absolute; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; min-width: 220px; box-shadow: var(--shadow); }
+    .lineage-source-system { border-color: #2563eb; }
+    .lineage-source-system .node-head { background: #2563eb; }
+    .lineage-transform { border-color: #7c3aed; }
+    .lineage-transform .node-head { background: #7c3aed; }
+    .lineage-datastore { border-color: #0f766e; }
+    .lineage-datastore .node-head { background: #0f766e; }
+    .lineage-consumer { border-color: #ea580c; }
+    .lineage-consumer .node-head { background: #ea580c; }
+    .node-head { min-height: 40px; border-bottom: 1px solid var(--border); background: #2563eb; color: #fff; border-radius: 10px 10px 0 0; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; }
+    .node-body, .generic-body { padding: 10px; font-size: 12px; color: var(--muted); }
+    .node-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #eef2f7; font-size: 12px; }
+    .node-add-row { padding: 8px 10px; font-size: 12px; color: var(--primary); cursor: pointer; }
+    .edge-label { position: absolute; transform: translate(-50%, -50%); font-size: 11px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 2px 6px; pointer-events: auto; }
+    .edge-path { fill: none; stroke: var(--line); stroke-width: 1.8; pointer-events: auto; }
+    .edge-handle { stroke: #93c5fd; stroke-width: 8; opacity: .25; pointer-events: auto; cursor: pointer; }
+    .edge-handle.route { fill: #bfdbfe; stroke: #3b82f6; stroke-width: 1.3; opacity: .8; }
+    .chip { border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 11px; padding: 4px 8px; }
+    .ai-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(900px, calc(100% - 20px)); border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.95); padding: 10px; display: grid; gap: 8px; }
+    .ai-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ai-status { display: none; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .ai-status.active { display: inline-flex; }
+
+    .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,.25); z-index: 30; }
+    .overlay.active { display: flex; }
+    .modal { width: min(760px, calc(100% - 24px)); background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .modal.small { width: min(520px, calc(100% - 24px)); }
+    .modal-head, .modal-foot { padding: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-foot { border-bottom: 0; border-top: 1px solid var(--border); }
+    .modal-body { padding: 10px; display: grid; gap: 10px; }
+    .context-menu { position: fixed; display: none; z-index: 50; background: #fff; border: 1px solid var(--border); border-radius: 10px; min-width: 180px; padding: 6px; }
+    .context-menu.active { display: block; }
+    .context-item { width: 100%; border: 0; background: transparent; text-align: left; padding: 8px; border-radius: 8px; }
+    .context-item:hover { background: var(--panel-soft); }
+    .mini-pop { position: absolute; display: none; z-index: 40; width: 260px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; box-shadow: var(--shadow); }
+    .mini-pop.active { display: grid; gap: 6px; }
+    .mini-title { font-weight: 700; font-size: 12px; }
+    .mini-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    #toasts { position: fixed; right: 10px; bottom: 10px; z-index: 99; display: grid; gap: 6px; }
+    .toast { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: var(--shadow); }
+
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 260px 1fr 260px; }
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.right { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toasts"></div>
+
+  <div id="auth" class="view active">
+    <div class="auth-card">
+      <h2>Data Architect Studio Pro</h2>
+      <p>E-posta ile giriş yapın.</p>
+      <input id="auth-email" class="form-control" type="email" placeholder="mail@example.com" />
+      <div class="form-row">
+        <button id="btn-auth-register" class="btn">Kayıt</button>
+        <button id="btn-auth-login" class="btn btn-primary">Giriş</button>
+      </div>
+      <p id="auth-status" class="side-help"></p>
+      <span id="auth-user-badge" class="hidden"></span>
+      <button id="btn-logout-hub" class="btn hidden" type="button">Çıkış</button>
+    </div>
+  </div>
+
+  <div id="hub" class="view">
+    <div class="hub-wrap">
+      <div class="hub-hero">
+        <h1>Diagram Hub</h1>
+        <p>Bir modül seçin.</p>
+      </div>
+      <div id="hub-grid" class="hub-grid"></div>
+    </div>
+  </div>
+
+  <div id="editor" class="view">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="btn" type="button">⌂</button>
+        <div class="title"><span id="editor-icon">DB</span><span id="editor-title">ERD Studio</span></div>
+        <span id="editor-user-badge" class="hidden"></span>
+        <button id="btn-logout" class="btn hidden" type="button">Çıkış</button>
+      </div>
+      <div class="topbar-right toolbar">
+        <button id="btn-undo" class="btn" type="button">Undo</button>
+        <button id="btn-redo" class="btn" type="button">Redo</button>
+        <button id="btn-zoom-in" class="btn" type="button">＋</button>
+        <button id="btn-zoom-out" class="btn" type="button">－</button>
+        <button id="btn-zoom-reset" class="btn" type="button">100%</button>
+        <button id="btn-center" class="btn" type="button">Center</button>
+        <button id="btn-fit" class="btn" type="button">Fit</button>
+        <button id="btn-import" class="btn" type="button">Import</button>
+        <button id="btn-export" class="btn" type="button">Export</button>
+        <button id="btn-add-node" class="btn" type="button">+ Node</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-head"><span id="sidebar-title">Schema</span><span id="sidebar-count"></span></div>
+        <div id="sidebar-body" class="sidebar-body"></div>
+      </aside>
+
+      <main class="center">
+        <div id="viewport" class="viewport">
+          <div id="grid" class="center-grid"></div>
+          <div id="canvas" class="canvas">
+            <svg id="svg" class="svg-layer" viewBox="0 0 6000 6000" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <svg id="svg-defs" width="0" height="0" style="position:absolute;opacity:0;pointer-events:none">
+          <defs>
+            <marker id="arrow-solid" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1 L10 6 L1 11" fill="none" stroke="var(--line)" stroke-width="1.8"></path></marker>
+            <marker id="bpmn-msg" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1 L10 6 L1 11" fill="#fff" stroke="var(--line)" stroke-width="1.3"></path></marker>
+            <marker id="uml-inherit" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 7 L13 1 L13 13 Z" fill="#fff" stroke="var(--line)" stroke-width="1.4"></path></marker>
+            <marker id="uml-comp" viewBox="0 0 16 12" refX="14" refY="6" markerWidth="14" markerHeight="12" orient="auto"><path d="M1 6 L6 1 L11 6 L6 11 Z" fill="var(--line)" stroke="var(--line)" stroke-width="1.2"></path></marker>
+
+            <marker id="mark-1-req-right" viewBox="0 0 18 12" refX="0" refY="6" markerWidth="12" markerHeight="10" orient="0"><path d="M 4 1 L 4 11 M 8 1 L 8 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-1-req-left" viewBox="0 0 18 12" refX="18" refY="6" markerWidth="12" markerHeight="10" orient="0"><path d="M 14 1 L 14 11 M 10 1 L 10 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-1-opt-right" viewBox="0 0 22 12" refX="0" refY="6" markerWidth="14" markerHeight="10" orient="0"><circle cx="3" cy="6" r="2.5" fill="white" stroke="var(--line)" stroke-width="1.9"/><path d="M 9 1 L 9 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-1-opt-left" viewBox="0 0 22 12" refX="22" refY="6" markerWidth="14" markerHeight="10" orient="0"><circle cx="19" cy="6" r="2.5" fill="white" stroke="var(--line)" stroke-width="1.9"/><path d="M 13 1 L 13 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-N-req-right" viewBox="0 0 24 12" refX="0" refY="6" markerWidth="16" markerHeight="10" orient="0"><path d="M 4 1 L 4 11 M 9 6 L 16 1 M 9 6 L 16 6 M 9 6 L 16 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-N-req-left" viewBox="0 0 24 12" refX="24" refY="6" markerWidth="16" markerHeight="10" orient="0"><path d="M 20 1 L 20 11 M 15 6 L 8 1 M 15 6 L 8 6 M 15 6 L 8 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-N-opt-right" viewBox="0 0 28 12" refX="0" refY="6" markerWidth="18" markerHeight="10" orient="0"><circle cx="3" cy="6" r="2.5" fill="white" stroke="var(--line)" stroke-width="1.9"/><path d="M 9 1 L 9 11 M 13 6 L 20 1 M 13 6 L 20 6 M 13 6 L 20 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+            <marker id="mark-N-opt-left" viewBox="0 0 28 12" refX="28" refY="6" markerWidth="18" markerHeight="10" orient="0"><circle cx="25" cy="6" r="2.5" fill="white" stroke="var(--line)" stroke-width="1.9"/><path d="M 19 1 L 19 11 M 15 6 L 8 1 M 15 6 L 8 6 M 15 6 L 8 11" stroke="var(--line)" stroke-width="1.9" fill="none" /></marker>
+          </defs>
+        </svg>
+
+        <div class="ai-bar">
+          <div id="ai-chips" class="chips"></div>
+          <div class="ai-row">
+            <input id="ai-input" class="form-control" placeholder="AI prompt" />
+            <div style="display:flex;gap:8px;align-items:center;">
+              <div id="ai-status" class="ai-status"><span id="ai-status-text">AI çalışıyor...</span></div>
+              <button id="btn-ai" class="btn btn-primary" type="button">✨ Oluştur</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quick-rel-pop" class="mini-pop">
+          <div class="mini-title">Hızlı İlişki</div>
+          <input id="quick-rel-source" class="form-control" disabled />
+          <select id="quick-rel-source-field" class="form-control"></select>
+          <select id="quick-rel-target" class="form-control"></select>
+          <select id="quick-rel-target-field" class="form-control"></select>
+          <select id="quick-rel-kind" class="form-control"><option value="association">Association</option></select>
+          <div class="form-row">
+            <select id="quick-rel-start-card" class="form-control"><option value="1-req">1-req</option></select>
+            <select id="quick-rel-end-card" class="form-control"><option value="N-opt">N-opt</option></select>
+          </div>
+          <label class="inline-check"><input id="quick-rel-auto-fk" type="checkbox" /> Auto-create FK field if missing</label>
+          <input id="quick-rel-label" class="form-control" />
+          <div class="mini-actions">
+            <button id="quick-rel-cancel" class="btn" type="button">İptal</button>
+            <button id="quick-rel-create" class="btn btn-primary" type="button">Bağla</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar right">
+        <div class="sidebar-head">Özellikler</div>
+        <div class="sidebar-body">
+          <div class="side-section">
+            <span class="side-label">Module settings</span>
+            <div id="module-config" class="stack tight"></div>
+          </div>
+
+          <div class="side-section" id="quick-relation-section">
+            <h4>Selection Inspector</h4>
+            <div id="selection-inspector" class="stack tight">
+              <p class="side-help">Nothing selected.</p>
+            </div>
+          </div>
+
+          <div class="side-section" id="manual-relation-section">
+            <h4>Quick relation</h4>
+            <div class="stack tight">
+              <select id="rel-source" class="form-control"></select>
+              <select id="rel-source-field" class="form-control"></select>
+              <select id="rel-target" class="form-control"></select>
+              <select id="rel-target-field" class="form-control"></select>
+              <div id="erd-rel-box" class="stack tight">
+                <select id="rel-source-card" class="form-control"><option value="1-req">1-req</option></select>
+                <select id="rel-target-card" class="form-control"><option value="N-opt">N-opt</option></select>
+                <label class="inline-check"><input id="rel-auto-fk" type="checkbox" /> Auto-create FK field if missing</label>
+              </div>
+              <div id="uml-rel-box" class="hidden stack tight">
+                <select id="rel-uml-type" class="form-control"><option value="association">Association</option></select>
+              </div>
+              <input id="rel-label" class="form-control" />
+              <button id="btn-add-rel" class="btn btn-primary" type="button">Create relation</button>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <span class="side-label">Validation</span>
+            <div id="validation-panel" class="stack tight"><p class="side-help">No validation result yet.</p></div>
+          </div>
+
+          <div class="side-section">
+            <h4>Style</h4>
+            <div class="stack tight">
+              <div class="stack tight">
+                <span class="side-label">Selection style</span>
+                <div class="form-row">
+                  <input id="style-node-fill" type="color" class="form-control" value="#ffffff" />
+                  <input id="style-node-header" type="color" class="form-control" value="#2563eb" />
+                </div>
+                <div class="form-row">
+                  <input id="style-node-stroke" type="color" class="form-control" value="#cbd5e1" />
+                  <input id="style-node-text" type="color" class="form-control" value="#0f172a" />
+                </div>
+                <div class="form-row">
+                  <input id="style-node-border" type="number" min="1" max="8" class="form-control" value="1" />
+                  <input id="style-node-radius" type="number" min="0" max="32" class="form-control" value="10" />
+                </div>
+                <div class="form-row">
+                  <input id="style-edge-stroke" type="color" class="form-control" value="#94a3b8" />
+                  <input id="style-edge-width" type="number" min="1" max="8" class="form-control" value="2" />
+                </div>
+                <div class="form-row">
+                  <select id="style-edge-dash" class="form-control">
+                    <option value="">Solid</option>
+                    <option value="6 6">Dashed</option>
+                    <option value="2 4">Dotted</option>
+                  </select>
+                  <input id="style-marker-color" type="color" class="form-control" value="#94a3b8" />
+                </div>
+                <div class="form-row">
+                  <input id="style-label-bg" type="color" class="form-control" value="#ffffff" />
+                  <input id="style-label-text" type="color" class="form-control" value="#0f172a" />
+                </div>
+                <label class="inline-check"><input id="style-set-default" type="checkbox" /> Set as module default</label>
+                <button id="btn-style-apply-selected" class="btn btn-primary" type="button">Apply to selection</button>
+                <button id="btn-style-reset-selected" class="btn" type="button">Reset selected style</button>
+              </div>
+              <div class="stack tight">
+                <span class="side-label">Type default style</span>
+                <select id="style-type-target" class="form-control"></select>
+                <button id="btn-style-apply-type" class="btn" type="button">Apply to all nodes of this type</button>
+                <button id="btn-style-reset-type" class="btn" type="button">Reset type default</button>
+              </div>
+              <div class="stack tight">
+                <span class="side-label">Module default style</span>
+                <button id="btn-style-reset-module" class="btn" type="button">Reset module defaults</button>
+                <div class="form-row">
+                  <button id="btn-style-copy" class="btn" type="button">Copy style</button>
+                  <button id="btn-style-paste" class="btn" type="button">Paste style</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <span class="side-label">Status</span>
+            <div class="stack tight">
+              <div>Zoom: <span id="zoom-text">100%</span></div>
+              <div>Node: <span id="node-count">0</span></div>
+              <div>Edge: <span id="edge-count">0</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="node-modal" class="overlay">
+    <div class="modal small">
+      <div class="modal-head"><h3 id="node-modal-title">Node</h3><button class="btn" data-close-modal="node-modal" type="button">x</button></div>
+      <div class="modal-body">
+        <input id="node-edit-id" type="hidden" />
+        <div id="node-type-wrap" class="stack"><label class="side-label">Node type</label><select id="node-type" class="form-control"></select></div>
+        <div class="stack"><label class="side-label">Name</label><input id="node-name" class="form-control" /></div>
+        <div id="node-schema-wrap" class="stack"><label class="side-label">Schema</label><input id="node-schema" class="form-control" /></div>
+        <div id="node-dfd-wrap" class="stack hidden">
+          <label class="side-label">DFD level</label><select id="node-dfd-level" class="form-control"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+          <label class="side-label">Parent process</label><select id="node-dfd-parent" class="form-control"><option value="">None</option></select>
+        </div>
+        <div id="node-roadmap-wrap" class="stack hidden"><input id="node-timebox" class="form-control" /><input id="node-release" class="form-control" /></div>
+        <div id="node-story-wrap" class="stack hidden"><input id="node-slice" class="form-control" /></div>
+        <div id="node-schedule-wrap" class="stack hidden">
+          <input id="node-start-date" class="form-control" type="date" />
+          <input id="node-end-date" class="form-control" type="date" />
+          <input id="node-duration" class="form-control" type="number" min="1" />
+          <label><input id="node-milestone" type="checkbox" /> Milestone</label>
+        </div>
+        <div id="node-details-wrap" class="stack"><label class="side-label">Details</label><textarea id="node-details" class="form-textarea"></textarea></div>
+      </div>
+      <div class="modal-foot"><button class="btn" data-close-modal="node-modal" type="button">Cancel</button><button id="btn-save-node" class="btn btn-primary" type="button">Save</button></div>
+    </div>
+  </div>
+
+  <div id="field-modal" class="overlay">
+    <div class="modal small">
+      <div class="modal-head"><h3 id="field-modal-title">Field</h3><button class="btn" data-close-modal="field-modal" type="button">x</button></div>
+      <div class="modal-body">
+        <input id="field-node-id" type="hidden" />
+        <input id="field-edit-id" type="hidden" />
+        <div class="form-row"><input id="field-name" class="form-control" /><input id="field-type" class="form-control" /></div>
+        <div class="form-row">
+          <label><input id="field-pk" type="checkbox" /> PK</label>
+          <label><input id="field-fk" type="checkbox" /> FK</label>
+          <label><input id="field-nn" type="checkbox" /> NN</label>
+          <label><input id="field-uq" type="checkbox" /> UQ</label>
+          <label><input id="field-idx" type="checkbox" /> IDX</label>
+        </div>
+        <input id="field-default" class="form-control" />
+      </div>
+      <div class="modal-foot"><button class="btn" data-close-modal="field-modal" type="button">Cancel</button><button id="btn-save-field" class="btn btn-primary" type="button">Save</button></div>
+    </div>
+  </div>
+
+  <div id="edge-modal" class="overlay">
+    <div class="modal small">
+      <div class="modal-head"><h3 id="edge-modal-title">Relation</h3><button class="btn" data-close-modal="edge-modal" type="button">x</button></div>
+      <div class="modal-body">
+        <input id="edge-edit-id" type="hidden" />
+        <input id="edge-label" class="form-control" />
+        <div id="edge-link-wrap" class="stack hidden">
+          <div class="form-row"><select id="edge-source-node" class="form-control"></select><select id="edge-source-field" class="form-control"></select></div>
+          <div class="form-row"><select id="edge-target-node" class="form-control"></select><select id="edge-target-field" class="form-control"></select></div>
+        </div>
+        <div id="edge-cards-wrap" class="form-row">
+          <select id="edge-start-card" class="form-control"><option value="1-req">1-req</option><option value="1-opt">1-opt</option><option value="N-req">N-req</option><option value="N-opt">N-opt</option></select>
+          <select id="edge-end-card" class="form-control"><option value="1-req">1-req</option><option value="1-opt">1-opt</option><option value="N-req">N-req</option><option value="N-opt">N-opt</option></select>
+        </div>
+        <div id="edge-type-wrap" class="stack hidden"><select id="edge-type" class="form-control"><option value="association">Association</option></select></div>
+        <div id="edge-seq-wrap" class="stack hidden"><input id="edge-seq-order" type="number" min="1" class="form-control" /></div>
+        <div id="edge-guard-wrap" class="stack hidden"><input id="edge-guard" class="form-control" /></div>
+      </div>
+      <div class="modal-foot"><button id="btn-delete-edge" class="btn" type="button">Delete</button><button class="btn" data-close-modal="edge-modal" type="button">Cancel</button><button id="btn-save-edge" class="btn btn-primary" type="button">Save</button></div>
+    </div>
+  </div>
+
+  <div id="io-modal" class="overlay">
+    <div class="modal">
+      <div class="modal-head"><h3 id="io-title">İçe / Dışa Aktar</h3><button class="btn" data-close-modal="io-modal" type="button">x</button></div>
+      <div class="modal-body"><p id="io-desc" class="side-help"></p><textarea id="io-text" class="form-textarea"></textarea></div>
+      <div id="io-actions" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <div id="junction-modal" class="overlay">
+    <div class="modal small">
+      <div class="modal-head"><h3>Çoka çok ilişki</h3><button class="btn" data-close-modal="junction-modal" type="button">x</button></div>
+      <div class="modal-body"><input id="junction-name" class="form-control" /></div>
+      <div class="modal-foot"><button id="btn-junction-logical" class="btn" type="button">Sadece çizgi</button><button id="btn-junction-create" class="btn btn-primary" type="button">Ara tablo oluştur</button></div>
+    </div>
+  </div>
+
+  <div id="edge-menu" class="context-menu">
+    <button id="ctx-edge-edit" class="context-item" type="button">İlişkiyi düzenle</button>
+    <button id="ctx-edge-reset" class="context-item" type="button">Rotayı sıfırla</button>
+    <button id="ctx-edge-delete" class="context-item" type="button">İlişkiyi sil</button>
+  </div>
+
+  <div id="node-menu" class="context-menu">
+    <button id="ctx-node-edit" class="context-item" type="button">Nesneyi düzenle</button>
+    <button id="ctx-node-delete" class="context-item" type="button">Nesneyi sil</button>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

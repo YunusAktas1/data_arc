@@ -1,0 +1,23 @@
+{
+  "id": "fixture_erd_001",
+  "type": "erd",
+  "name": "Fixture ERD",
+  "metadata": {},
+  "nodes": [
+    {
+      "id": "n_customer",
+      "name": "CUSTOMER",
+      "schema": "public",
+      "type": "table",
+      "x": 120,
+      "y": 120,
+      "rows": [
+        { "id": "r_customer_id", "name": "customer_id", "type": "bigint", "isPk": true, "isFk": false, "isNn": true },
+        { "id": "r_email", "name": "email", "type": "varchar(200)", "isPk": false, "isFk": false, "isNn": false }
+      ]
+    }
+  ],
+  "edges": [],
+  "groups": [],
+  "annotations": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "data-architect-studio-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Production-ready single page architecture modeling studio with ERD, DFD, UML and AI backend proxy",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "cross-env NODE_ENV=development node server.js",
+    "test:e2e": "playwright test --grep \"@e2e\"",
+    "test:visual": "playwright test --grep \"@visual\"",
+    "test:a11y": "playwright test --grep \"@a11y\"",
+    "test:all": "npm run test:e2e && npm run test:visual && npm run test:a11y"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "@playwright/test": "^1.58.2",
+    "cross-env": "^10.1.0"
+  }
+}
