@@ -25,7 +25,7 @@ export default defineConfig({
   },
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   webServer: {
-    command: 'node server.js',
+    command: 'node apps/web/server.js',
     port: Number(PORT),
     reuseExistingServer: true,
     timeout: 120_000,

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xxd public/js/app.js)",
+      "Bash(xxd public/index.html)"
+    ]
+  }
+}
